@@ -18,3 +18,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+sample_report.*
+business_report_*.pdf
+business_report_*.xlsx
+phase*_review.zip
