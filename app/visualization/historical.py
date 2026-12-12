@@ -1,5 +1,6 @@
 """Historical chart configurations derived from the analytics engine."""
 
+from app.number_format import indian_number, indian_ticks
 from decimal import Decimal, localcontext
 
 from app.analytics.core import (
@@ -81,6 +82,9 @@ def _chart(
         currency=currency,
         percentage=percentage,
     )
+
+    if currency or percentage:
+        indian_ticks(layout["yaxis"], values)
 
     if not available:
         status = "unavailable"
@@ -167,6 +171,7 @@ def build_historical_visualizations(
         [
             exact(row["revenue"]),
             _period_note(row),
+            indian_number(row["revenue"]),
         ]
         for row in rows
     ]
@@ -174,7 +179,7 @@ def build_historical_visualizations(
     revenue_hover = (
         "%{x}<br>Revenue: "
         + currency
-        + " %{customdata[0]}"
+        + " %{customdata[2]}"
         + "<br>%{customdata[1]}"
         + "<extra></extra>"
     )
@@ -273,6 +278,7 @@ def build_historical_visualizations(
             exact(row["revenue"]),
             _period_note(row),
             rank,
+            indian_number(row["revenue"]),
         ])
 
     bars = _chart(
@@ -294,7 +300,7 @@ def build_historical_visualizations(
                 "color": bar_colors,
             },
 
-            "hovertemplate": revenue_hover.replace(
+            "hovertemplate": revenue_hover.replace("customdata[2]", "customdata[3]").replace(
                 "<extra>",
                 "<br>%{customdata[2]}<extra>",
             ),
@@ -372,13 +378,13 @@ def build_historical_visualizations(
 
             direction = "Growth"
             color = COLORS["positive"]
-            label = f"{value:+.2f}%"
+            label = f"+{indian_number(value)}%"
 
         elif value < 0:
 
             direction = "Decline"
             color = COLORS["negative"]
-            label = f"{value:.2f}%"
+            label = f"{indian_number(value)}%"
 
         else:
 
@@ -393,6 +399,7 @@ def build_historical_visualizations(
             exact(value),
             direction,
             row["comparison_period"] or "N/A",
+            indian_number(value),
         ])
 
     growth_chart = _chart(
@@ -425,7 +432,7 @@ def build_historical_visualizations(
 
             "hovertemplate": (
                 "%{x}"
-                "<br>%{customdata[1]}: %{customdata[0]}%"
+                "<br>%{customdata[1]}: %{customdata[3]}%"
                 "<br>Compared with: %{customdata[2]}"
                 "<extra></extra>"
             ),
@@ -555,7 +562,7 @@ def build_historical_visualizations(
             "y": [number(v) for v in cumulative],
 
             "customdata": [
-                [exact(v), _period_note(row)]
+                [exact(v), _period_note(row), indian_number(v)]
                 for v, row in zip(cumulative, rows)
             ],
 
@@ -586,7 +593,7 @@ def build_historical_visualizations(
                 + cumulative_name
                 + ": "
                 + currency
-                + " %{customdata[0]}"
+                + " %{customdata[2]}"
                 + "<br>%{customdata[1]}"
                 + "<extra></extra>"
             ),

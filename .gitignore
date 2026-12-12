@@ -23,3 +23,8 @@ sample_report.*
 business_report_*.pdf
 business_report_*.xlsx
 phase*_review.zip
+
+*.zip
+dashboard_report.json
+forecast_report.*
+ml_samples/

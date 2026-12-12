@@ -32,9 +32,9 @@ SLATE = "475569"
 GREEN = "15803D"
 RED = "DC2626"
 
-PERCENT_FORMAT = "0.00%;[Red]-0.00%"
+PERCENT_FORMAT = "[$-en-IN]#,##,##0.00%;[Red][$-en-IN]-#,##,##0.00%"
 DATE_FORMAT = "dd mmm yyyy"
-INTEGER_FORMAT = "#,##0"
+INTEGER_FORMAT = "[$-en-IN]#,##,##0"
 
 HEADER_ROW = 8
 DATA_START = HEADER_ROW + 1
@@ -111,8 +111,8 @@ def write_cell(
 def currency_format(currency):
 
     return (
-        f'"{currency}" #,##0.00;'
-        f'[Red]"{currency}" -#,##0.00'
+        f'[$-en-IN]"{currency}" #,##,##0.00;'
+        f'[Red][$-en-IN]"{currency}" -#,##,##0.00'
     )
 
 
@@ -476,6 +476,7 @@ def add_chart(
     if chart_type != "donut":
 
         chart.y_axis.title = y_title
+        chart.y_axis.numFmt = next((sheet.cell(r, value_column).number_format for r in range(DATA_START, last_row + 1) if sheet.cell(r, value_column).value is not None), INTEGER_FORMAT)
         chart.legend = None
         chart.display_blanks = "gap"
 
@@ -816,7 +817,7 @@ def build_growth_sheet(workbook, report):
 
         if sheet._charts:
 
-            sheet._charts[-1].y_axis.numFmt = "0%"
+            sheet._charts[-1].y_axis.numFmt = PERCENT_FORMAT
 
 
 # PRODUCT AND CATEGORY WORKSHEETS
@@ -919,6 +920,7 @@ def build_group_sheet(
                 report.dataset.currency
             )
             if label == "Unclassified revenue"
+            else INTEGER_FORMAT if label == "Unclassified records"
             else None,
         )
 

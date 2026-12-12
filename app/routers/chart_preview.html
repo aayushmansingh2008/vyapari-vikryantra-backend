@@ -276,7 +276,12 @@
 
                         } else if (column.format === "currency") {
 
-                            value = dashboard.currency + " " + value;
+                            const [whole, fraction = ""] = String(value).split(".");
+                            const grouped = whole.replace(/\B(?=(\d{2})*\d{3}$)/g, ",");
+                            value = dashboard.currency + " " + grouped + "." + fraction.padEnd(2, "0");
+
+                        } else if (column.format === "integer") {
+                            value = String(value).replace(/\B(?=(\d{2})*\d{3}$)/g, ",");
 
                         } else if (column.format === "percent") {
 

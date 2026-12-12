@@ -1,4 +1,5 @@
 
+from app.number_format import indian_number, indian_ticks
 from datetime import date
 from decimal import Decimal
 
@@ -198,6 +199,13 @@ def build_forecast_chart(
         f"{prediction_label(data)}"
     )
 
+    indian_ticks_axis = {"title": data.currency}
+    indian_ticks(indian_ticks_axis, [p.predicted_revenue for p in data.historical + data.forecasts])
+
+    for trace in traces:
+        trace["text"] = [indian_number(v) for v in trace["y"]]
+        trace["hovertemplate"] = "%{x}<br>%{text}<extra>%{fullData.name}</extra>"
+
     return ChartResponse(
         chart_id="sales_forecast",
         title=title,
@@ -210,9 +218,7 @@ def build_forecast_chart(
             "xaxis": {
                 "title": "Date"
             },
-            "yaxis": {
-                "title": data.currency
-            },
+            "yaxis": indian_ticks_axis,
             "template": "plotly_white",
         },
         config={
@@ -410,6 +416,7 @@ def add_prediction_excel_sheet(
     )
 
     chart.display_blanks = "gap"
+    chart.y_axis.numFmt = currency_format(data.currency)
 
     chart.series[0].graphicalProperties.line.solidFill = (
         "2563EB"

@@ -1,5 +1,6 @@
 """Product, category and business overview visualizations."""
 
+from app.number_format import indian_number, indian_ticks
 from decimal import Decimal
 from html import escape
 
@@ -63,7 +64,7 @@ def _money_display(
     if value is None:
         return "N/A"
 
-    return f"{currency} {value:,.2f}"
+    return f"{currency} {indian_number(value)}"
 
 
 def _percent_display(
@@ -74,9 +75,9 @@ def _percent_display(
         return "N/A"
 
     if value > 0:
-        return f"+{value:.2f}%"
+        return f"+{indian_number(value)}%"
 
-    return f"{value:.2f}%"
+    return f"{indian_number(value)}%"
 
 
 # DATA AVAILABILITY
@@ -110,7 +111,7 @@ def _group_message(
 
         return (
             "Partial data: "
-            f"{count} unclassified records; "
+            f"{indian_number(count, 0)} unclassified records; "
             f"{revenue} unclassified revenue."
         )
 
@@ -255,6 +256,8 @@ def _horizontal_chart(
             currency + " "
         )
 
+    indian_ticks(layout["xaxis"], values, integers=not is_money)
+
     layout["yaxis"] = {
         "title": {"text": ""},
         "type": "category",
@@ -288,7 +291,7 @@ def _horizontal_chart(
         display = (
             _money_display(value, currency)
             if is_money
-            else f"{value:,}"
+            else indian_number(value, 0)
         )
 
         metadata.append([
@@ -702,7 +705,7 @@ def _category_chart(
         ],
 
         "text": [
-            f"{row['revenue_share_percent']:.2f}%"
+            f"{indian_number(row['revenue_share_percent'])}%"
             if row["revenue_share_percent"] is not None
             else "N/A"
             for row in groups

@@ -14,6 +14,7 @@ from app.models import User, UserSession
 from app.rate_limit import limiter
 
 from app.routers import auth
+from app.routers.forecast import router as forecast_router
 
 from app.routers.analytics import (
     router as analytics_router,
@@ -80,7 +81,7 @@ async def report_request_size_limit(
 
     if (
         request.method != "POST"
-        or not request.url.path.startswith("/reports/")
+        or not request.url.path.startswith(("/reports/", "/forecast/"))
     ):
 
         return await call_next(request)
@@ -230,6 +231,8 @@ app.include_router(analytics_router)
 app.include_router(visualization_router)
 
 app.include_router(reports_router)
+
+app.include_router(forecast_router)
 
 
 # ROOT ENDPOINT

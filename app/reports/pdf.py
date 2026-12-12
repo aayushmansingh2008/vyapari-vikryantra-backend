@@ -1,4 +1,5 @@
 
+from app.number_format import indian_number
 from io import BytesIO
 from xml.sax.saxutils import escape
 
@@ -124,7 +125,7 @@ def money(value, currency):
     if value is None:
         return "N/A"
 
-    return f"{currency} {value:,.2f}"
+    return f"{currency} {indian_number(value)}"
 
 
 def percentage(value):
@@ -132,7 +133,7 @@ def percentage(value):
     if value is None:
         return "N/A"
 
-    return f"{value:.2f}%"
+    return f"{indian_number(value)}%"
 
 
 # REUSABLE TABLE COMPONENT
@@ -362,11 +363,14 @@ def add_growth(story, report, styles):
 
             elif column.format == "currency":
                 value = (
-                    f"{report.dataset.currency} {value}"
+                    money(value, report.dataset.currency)
                 )
 
             elif column.format == "percent":
-                value = f"{value}%"
+                value = percentage(value)
+
+            elif column.format == "integer":
+                value = indian_number(value, 0)
 
             values.append(value)
 
@@ -411,7 +415,7 @@ def add_group_analysis(
                 f"Data availability: "
                 f"{summary['availability']}. "
                 f"Unclassified records: "
-                f"{summary['unclassified_records']}."
+                f"{indian_number(summary['unclassified_records'], 0)}."
             ),
             styles["ReportBody"],
         )
@@ -427,7 +431,7 @@ def add_group_analysis(
                 item["revenue"],
                 report.dataset.currency,
             ),
-            item["net_quantity"],
+            indian_number(item["net_quantity"], 0),
             percentage(
                 item["revenue_share_percent"]
             ),
