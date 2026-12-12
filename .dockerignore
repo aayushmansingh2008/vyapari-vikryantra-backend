@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+**/__pycache__
+.pytest_cache
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+ml_samples
+node_modules
+dashboard_report.json
+forecast_report.*

@@ -1,16 +1,17 @@
 
+import os
 from sqlite3 import Connection as SQLite3Connection
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 
-DATABASE_URL = "sqlite:///./business_analytics.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./business_analytics.db")
 
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False}
+    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite:") else {}
 )
 
 
