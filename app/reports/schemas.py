@@ -16,7 +16,7 @@ from app.analytics.schemas import SalesDataset
 
 # REPORT LIMITS
 
-MAX_REPORT_RECORDS = 50000
+MAX_REPORT_RECORDS = 500000
 MAX_REPORT_DAYS = 3660
 
 

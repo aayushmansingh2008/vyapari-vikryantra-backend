@@ -4,15 +4,15 @@ import pandas as pd
 #to create a universal data handling syste, for both tally and other data setas
 
 def parse_tally_erp(file_path:str):
-    excel_file = pd.ExcelFile(file_path)
-    #prefer sales register if present or choose the largest sheet in the excel file
-    target_sheet = (
-        "Sales Register"
-        if "Sales Register" in excel_file.sheet_names
-        else max(excel_file.sheet_names, key = lambda s: len(excel_file.parse(s, header=None, nrows=500)))
-        )
+    with pd.ExcelFile(file_path) as excel_file:
+        #prefer sales register if present or choose the largest sheet in the excel file
+        target_sheet = (
+            "Sales Register"
+            if "Sales Register" in excel_file.sheet_names
+            else max(excel_file.sheet_names, key = lambda s: len(excel_file.parse(s, header=None, nrows=500)))
+            )
     
-    raw = excel_file.parse(target_sheet, header = None)
+        raw = excel_file.parse(target_sheet, header = None)
 
 
 #we check for the first column containing date
